@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twinframe — The Collector's Eye</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="urgency-vignette" class="urgency-vignette" aria-hidden="true"></div>
+
+    <header id="hud-bar" class="hud-bar">
+      <div class="hud-brand-group">
+        <button id="btn-gallery" class="brand-button" type="button" title="Open Stage Gallery (Esc)">
+          <span class="brand-emblem" aria-hidden="true">◉◎</span>
+          <span class="brand-text">
+            <span class="brand-title">TWINFRAME</span>
+            <span id="hud-stage-name" class="stage-subtitle">1 · Clockmaker's Atelier</span>
+          </span>
+        </button>
+        <span id="hud-difficulty" class="difficulty-badge tier-novice">NOVICE</span>
+      </div>
+
+      <div class="hud-center-group">
+        <div class="remaining-card" id="remaining-card">
+          <div class="remaining-main">
+            <span id="hud-remaining-num" class="remaining-num">7</span>
+            <span class="remaining-label">LEFT</span>
+          </div>
+          <div class="remaining-meta">
+            <span id="hud-found-ratio" class="found-ratio">0 / 7 FOUND</span>
+            <div id="hud-pips" class="pip-row" aria-label="Differences progress"></div>
+          </div>
+        </div>
+
+        <div class="timer-card" id="timer-card">
+          <div class="timer-top">
+            <span class="timer-caption">TIME</span>
+            <span id="hud-timer" class="timer-value">01:50</span>
+            <span id="hud-penalty-flash" class="penalty-flash" aria-live="polite"></span>
+          </div>
+          <div class="timer-track">
+            <div id="hud-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-action-group">
+        <div class="score-stack">
+          <div class="score-line">
+            <span class="score-label">SCORE</span>
+            <span id="hud-score" class="score-value">0</span>
+          </div>
+          <div class="streak-line">
+            <span id="hud-streak" class="streak-badge">×1</span>
+            <span id="hud-total-finds" class="total-finds">TOTAL 0</span>
+          </div>
+        </div>
+
+        <button id="btn-hint" class="action-btn btn-hint" type="button" title="Reveal hint radar (H)">
+          <span class="btn-icon">✦</span>
+          <span>HINT</span>
+          <span id="hud-hints-left" class="btn-count">3</span>
+        </button>
+
+        <button id="btn-loupe" class="action-btn btn-loupe" type="button" title="Toggle Twin Magnifier (L or Space)">
+          <span class="btn-icon">⊕</span>
+          <span>LOUPE</span>
+        </button>
+
+        <button id="btn-sound" class="action-btn btn-icon-only" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <main id="stage-viewport" class="stage-viewport">
+      <div class="canvas-frame">
+        <div class="panel-header-strip">
+          <span class="panel-tag">ORIGINAL ARCHIVE</span>
+          <span id="mode-indicator" class="mode-indicator">CAMPAIGN · STAGE 1 OF 5</span>
+          <span class="panel-tag">TWIN EDITION</span>
+        </div>
+        <canvas id="game-canvas" width="1216" height="520" aria-label="Twinframe Spot the Difference dual panels"></canvas>
+      </div>
+    </main>
+
+    <footer id="status-bar" class="status-bar">
+      <div id="discovery-toast" class="discovery-toast">
+        <span class="toast-dot"></span>
+        <span id="toast-message">Inspect both scenes closely — click either panel to mark a difference.</span>
+      </div>
+      <div class="hotkey-strip">
+        <span><kbd>Click</kbd> / <kbd>Enter</kbd> Spot</span>
+        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Aim</span>
+        <span><kbd>H</kbd> Hint</span>
+        <span><kbd>Space</kbd> / <kbd>L</kbd> Loupe</span>
+        <span><kbd>R</kbd> Retry</span>
+        <span><kbd>Esc</kbd> Gallery</span>
+      </div>
+    </footer>
+
+    <section id="overlay-gallery" class="modal-overlay hidden" aria-label="Stage Gallery">
+      <div class="gallery-dialog">
+        <div class="gallery-header">
+          <div class="gallery-title-block">
+            <div class="gallery-eyebrow">ORIGINAL ILLUSTRATED SPOT THE DIFFERENCE</div>
+            <h1 class="gallery-title">TWINFRAME <span class="title-accent">The Collector's Eye</span></h1>
+            <p class="gallery-tagline">
+              Five handcrafted dioramas with escalating difficulty, synchronized twin magnifier, streak bonuses, and Endless Curio Remix.
+            </p>
+          </div>
+          <div class="gallery-stats-panel">
+            <div class="stat-box">
+              <span class="stat-num" id="gallery-total-finds">0</span>
+              <span class="stat-lbl">TOTAL FINDS</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="gallery-stars-earned">0 / 15</span>
+              <span class="stat-lbl">STARS</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="gallery-best-score">0</span>
+              <span class="stat-lbl">BEST SCORE</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="stage-grid" class="stage-grid"></div>
+
+        <div class="gallery-footer">
+          <div class="mode-buttons">
+            <button id="btn-play-campaign" class="primary-btn" type="button">Play Next Stage</button>
+            <button id="btn-play-endless" class="secondary-btn" type="button">Endless Curio Mode</button>
+            <button id="btn-resume-stage" class="ghost-btn hidden" type="button">Resume Current Stage</button>
+          </div>
+          <div class="gallery-controls-note">
+            Mouse + Keyboard ready · Click either side · Hold Space for 2.2× Twin Loupe · Wrong clicks cost -5s
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overlay-result" class="modal-overlay hidden" aria-label="Stage Results">
+      <div class="result-dialog">
+        <div id="result-badge" class="result-eyebrow">CASE SOLVED</div>
+        <h2 id="result-title" class="result-title">Clockmaker's Atelier Complete!</h2>
+        <div id="result-stars" class="result-stars" aria-label="Star rating">★★★</div>
+        <div class="result-metrics">
+          <div class="metric-cell">
+            <span class="metric-lbl">FOUND</span>
+            <span id="res-found" class="metric-val">7 / 7</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-lbl">TIME LEFT</span>
+            <span id="res-time" class="metric-val">01:12</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-lbl">ACCURACY</span>
+            <span id="res-accuracy" class="metric-val">100%</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-lbl">STAGE SCORE</span>
+            <span id="res-score" class="metric-val">3,450</span>
+          </div>
+        </div>
+        <p id="result-summary" class="result-summary"></p>
+        <div class="result-actions">
+          <button id="btn-next-stage" class="primary-btn" type="button">Next Stage →</button>
+          <button id="btn-retry-stage" class="secondary-btn" type="button">Replay (Fresh Mix)</button>
+          <button id="btn-back-gallery" class="ghost-btn" type="button">Stage Gallery</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
