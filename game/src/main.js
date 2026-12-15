@@ -188,12 +188,12 @@ function applyShotPresetIfRequested() {
     state.score = 620;
     state.timeLeft = 78;
     const toSpot = [state.differences[0], state.differences[1], state.differences[4]];
-    for (const d of toSpot) {
-      evaluateSpotAttempt(state, d.x, d.y, nowSec - 0.22);
-    }
-    state.effects.foundAnims[2].bornAt = nowSec - 0.16;
-    state.effects.popups[2].bornAt = nowSec - 0.16;
-    state.effects.particles.forEach((p) => { p.bornAt = nowSec - 0.16; });
+    // First two finds settled cleanly; third find shows fresh celebratory burst & popup!
+    evaluateSpotAttempt(state, toSpot[0].x, toSpot[0].y, nowSec - 6.0);
+    evaluateSpotAttempt(state, toSpot[1].x, toSpot[1].y, nowSec - 4.0);
+    evaluateSpotAttempt(state, toSpot[2].x, toSpot[2].y, nowSec - 0.14);
+    state.effects.popups = state.effects.popups.slice(-1);
+    state.effects.particles = state.effects.particles.slice(-16);
     state.frozenTime = true;
     ui.setToast(`Found: ${toSpot[2].label} (+330 · ×3 Streak!)`, 'success');
     return;

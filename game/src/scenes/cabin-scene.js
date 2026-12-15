@@ -15,8 +15,12 @@ import {
 import { PANEL_HEIGHT, PANEL_WIDTH } from '../stages.js';
 
 export function renderCabinScene(ctx, diffs) {
-  // Warm mahogany cabin timber walls
+  // Warm mahogany cabin timber walls with overhead deck beam ribs
   drawWoodPlanks(ctx, 0, 0, PANEL_WIDTH, 324, '#543225', '#361e16', 26);
+  fillStrokeRoundedRect(ctx, 0, 0, PANEL_WIDTH, 16, 0, '#3f2319', INK, 1.6);
+  for (const bx of [54, 206, 394, 546]) {
+    fillStrokeRoundedRect(ctx, bx - 6, 14, 12, 34, 2, '#47281c', INK, 1.4);
+  }
 
   // Horizontal oak wainscoting beam
   fillStrokeRoundedRect(ctx, 0, 294, PANEL_WIDTH, 16, 0, '#784931', INK, 2);

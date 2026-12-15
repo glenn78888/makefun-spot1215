@@ -1,5 +1,6 @@
-// Stage 5: Lantern Harbor Twilight — golden-violet coastal pier, striped lighthouse,
-// festival paper lanterns, moored sailboat, harbor clocktower, café umbrella, and harbor ripples.
+// Stage 5: Lantern Harbor Twilight — golden-violet coastal pier, sunset clouds,
+// striped lighthouse, festival paper lanterns, moored sailboat, harbor clocktower,
+// wooden pier with mooring rope, café umbrella, and shimmering harbor ripples.
 
 import {
   INK,
@@ -16,21 +17,24 @@ import { PANEL_HEIGHT, PANEL_WIDTH } from '../stages.js';
 export function renderHarborScene(ctx, diffs) {
   // Luminous twilight sunset gradient sky
   drawVerticalGradient(ctx, 0, 0, PANEL_WIDTH, 290, [
-    [0, '#272348'],
-    [0.35, '#5b3963'],
-    [0.7, '#c26164'],
+    [0, '#221e42'],
+    [0.34, '#563661'],
+    [0.68, '#bf5f64'],
     [1, '#f4b16c'],
   ]);
 
+  // Layered warm sunset clouds with golden rims
+  drawSunsetClouds(ctx);
+
   // Low glowing sunset disc on horizon
-  drawRadialGlow(ctx, 250, 268, 92, 'rgba(255, 226, 146, 0.65)');
+  drawRadialGlow(ctx, 250, 268, 98, 'rgba(255, 226, 146, 0.72)');
   ctx.fillStyle = '#ffe59c';
   ctx.beginPath();
   ctx.arc(250, 272, 28, Math.PI, 0);
   ctx.fill();
 
-  // Distant twilight hills
-  ctx.fillStyle = '#3f3054';
+  // Distant twilight hills & tiny harbor village silhouettes
+  ctx.fillStyle = '#3c2d52';
   ctx.beginPath();
   ctx.moveTo(0, 278);
   ctx.quadraticCurveTo(95, 224, 200, 274);
@@ -39,12 +43,18 @@ export function renderHarborScene(ctx, diffs) {
   ctx.closePath();
   ctx.fill();
 
+  // Warm tiny village lights along distant shore
+  ctx.fillStyle = '#ffd984';
+  for (const [vx, vy] of [[374, 264], [386, 266], [404, 262], [418, 265], [434, 263]]) {
+    ctx.fillRect(vx, vy, 4, 5);
+  }
+
   // Harbor water plane
   drawVerticalGradient(ctx, 0, 272, PANEL_WIDTH, PANEL_HEIGHT - 272, [
     [0, '#8d5669'],
     [0.24, '#474c74'],
     [0.62, '#243c5e'],
-    [1, '#162842'],
+    [1, '#14253d'],
   ]);
 
   // Distant harbor clocktower right background (clocktower_dial at 492, 162)
@@ -65,8 +75,7 @@ export function renderHarborScene(ctx, diffs) {
   // Overhead festival paper lanterns strung across harbor (lantern_violet at 300, 108)
   drawFestivalLanterns(ctx, diffs);
 
-  // Foreground wooden boardwalk pier, pilings, life preserver & seagulls
-  // (lifering_stripes at 96,376; gull_perched at 448,276)
+  // Foreground wooden boardwalk pier, pilings, mooring rope, life preserver & seagulls
   drawWoodenPierAndGulls(ctx, diffs);
 
   // Right pier cafe umbrella & espresso table (cafe_umbrella at 506,320; coffee_cup at 498,408)
@@ -75,17 +84,39 @@ export function renderHarborScene(ctx, diffs) {
   drawPaperGrain(ctx, PANEL_WIDTH, PANEL_HEIGHT, 0.035);
 }
 
+function drawSunsetClouds(ctx) {
+  const clouds = [
+    { x: 166, y: 142, s: 1.0 },
+    { x: 376, y: 126, s: 1.15 },
+    { x: 544, y: 158, s: 0.85 },
+  ];
+  for (const c of clouds) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(c.s, c.s);
+    ctx.fillStyle = 'rgba(255, 198, 138, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 46, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(128, 72, 114, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(-10, 0, 32, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(14, 1, 24, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 function drawLighthouse(ctx, diffs) {
-  // Sweeping golden lighthouse light beam
   ctx.save();
-  const beamGrad = ctx.createLinearGradient(112, 106, 290, 84);
-  beamGrad.addColorStop(0, 'rgba(255, 240, 168, 0.48)');
+  const beamGrad = ctx.createLinearGradient(112, 106, 300, 84);
+  beamGrad.addColorStop(0, 'rgba(255, 240, 168, 0.5)');
   beamGrad.addColorStop(1, 'rgba(255, 240, 168, 0)');
   ctx.fillStyle = beamGrad;
   ctx.beginPath();
   ctx.moveTo(116, 102);
-  ctx.lineTo(310, 56);
-  ctx.lineTo(310, 134);
+  ctx.lineTo(310, 54);
+  ctx.lineTo(310, 136);
   ctx.lineTo(116, 114);
   ctx.closePath();
   ctx.fill();
@@ -113,7 +144,7 @@ function drawLighthouse(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Crimson lighthouse stripes (lighthouse_stripe at 112, 184 adds a middle band!)
+  // Crimson lighthouse stripes (lighthouse_stripe at 112, 184)
   ctx.fillStyle = '#d44852';
   ctx.fillRect(94, 142, 36, 20);
   ctx.fillRect(89, 214, 46, 22);
@@ -130,11 +161,19 @@ function drawLighthouse(ctx, diffs) {
   ctx.closePath();
   ctx.stroke();
 
-  // Gallery balcony & lantern room (lighthouse_beam at 148, 108 — glass turns emerald!)
+  // Tiny arched tower doorway
+  ctx.fillStyle = '#533528';
+  ctx.beginPath();
+  ctx.arc(112, 250, 5, Math.PI, 0);
+  ctx.lineTo(117, 260);
+  ctx.lineTo(107, 260);
+  ctx.closePath();
+  ctx.fill();
+
+  // Gallery balcony & lantern room (lighthouse_beam at 148, 108)
   fillStrokeRoundedRect(ctx, 90, 116, 44, 8, 2, '#2d2638', INK, 1.6);
   const lanternGlass = hasDiff(diffs, 'lighthouse_beam') ? '#49f0a4' : '#ffe896';
   fillStrokeRoundedRect(ctx, 98, 94, 28, 22, 3, lanternGlass, INK, 1.8);
-  // Dome roof
   ctx.fillStyle = '#c8424d';
   ctx.beginPath();
   ctx.arc(112, 94, 16, Math.PI, 0);
@@ -142,15 +181,19 @@ function drawLighthouse(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Tiny beacon glow indicator on right of lantern room so click area around 148,108 feels natural
-  drawRadialGlow(ctx, 134, 105, 22, hasDiff(diffs, 'lighthouse_beam') ? 'rgba(73, 240, 164, 0.55)' : 'rgba(255, 232, 150, 0.55)');
+  drawRadialGlow(ctx, 134, 105, 24, hasDiff(diffs, 'lighthouse_beam') ? 'rgba(73, 240, 164, 0.56)' : 'rgba(255, 232, 150, 0.56)');
 }
 
 function drawHarborClocktower(ctx, diffs) {
   const cx = 492;
-  // Brick waterfront tower silhouette
   fillStrokeRoundedRect(ctx, cx - 26, 132, 52, 142, 3, '#583f59', INK, 2);
-  // Spire roof
+  // Warm arched harbor tower windows
+  ctx.fillStyle = '#ffd984';
+  for (const wy of [200, 228]) {
+    fillStrokeRoundedRect(ctx, cx - 14, wy, 9, 14, 4, '#ffd984', INK, 1.1);
+    fillStrokeRoundedRect(ctx, cx + 5, wy, 9, 14, 4, '#ffd984', INK, 1.1);
+  }
+
   ctx.fillStyle = '#332842';
   ctx.beginPath();
   ctx.moveTo(cx - 32, 132);
@@ -184,7 +227,6 @@ function drawMooredSailboat(ctx, diffs) {
   const mastX = 316;
   const hullY = 278;
 
-  // Mast
   ctx.strokeStyle = '#3a2824';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
@@ -215,7 +257,6 @@ function drawMooredSailboat(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Optional navy crescent emblem on mainsail
   if (hasDiff(diffs, 'sail_emblem')) {
     ctx.fillStyle = '#2d4b82';
     ctx.beginPath();
@@ -227,7 +268,6 @@ function drawMooredSailboat(ctx, diffs) {
     ctx.fill();
   }
 
-  // Front jib sail
   ctx.fillStyle = '#f3dfc0';
   ctx.beginPath();
   ctx.moveTo(mastX - 3, 178);
@@ -237,7 +277,10 @@ function drawMooredSailboat(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Wooden hull
+  // Wooden hull & subtle water reflection beneath hull
+  ctx.fillStyle = 'rgba(20, 32, 54, 0.35)';
+  ctx.fillRect(mastX - 34, hullY + 23, 72, 6);
+
   ctx.fillStyle = '#2b4d6e';
   ctx.beginPath();
   ctx.moveTo(mastX - 46, hullY);
@@ -254,7 +297,6 @@ function drawMooredSailboat(ctx, diffs) {
 function drawHarborBuoy(ctx, diffs) {
   const bx = 202;
   const by = 342;
-  // Floating red harbor buoy
   ctx.fillStyle = '#d94b54';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.8;
@@ -263,7 +305,6 @@ function drawHarborBuoy(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Buoy iron frame
   ctx.beginPath();
   ctx.moveTo(bx - 10, by + 2);
   ctx.lineTo(bx - 4, by - 16);
@@ -273,7 +314,6 @@ function drawHarborBuoy(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Brass bell cap toggles (buoy_ring at 202, 332)
   if (!hasDiff(diffs, 'buoy_ring')) {
     ctx.fillStyle = '#ffd559';
     ctx.beginPath();
@@ -284,15 +324,19 @@ function drawHarborBuoy(ctx, diffs) {
 }
 
 function drawHarborReflections(ctx, diffs) {
-  // Sunset reflection streaks
-  ctx.fillStyle = 'rgba(255, 206, 128, 0.35)';
+  ctx.fillStyle = 'rgba(255, 206, 128, 0.36)';
   for (const [x, y, w] of [[224, 294, 52], [232, 310, 38], [220, 328, 56], [238, 352, 34]]) {
+    ctx.fillRect(x, y, w, 4);
+  }
+  // Subtle lighthouse reflection band
+  ctx.fillStyle = 'rgba(244, 214, 178, 0.14)';
+  for (const [x, y, w] of [[96, 296, 32], [92, 310, 38], [100, 324, 24]]) {
     ctx.fillRect(x, y, w, 4);
   }
 
   // Prominent golden lantern reflection ripple foreground (water_reflection at 256, 448)
   if (!hasDiff(diffs, 'water_reflection')) {
-    drawRadialGlow(ctx, 256, 448, 32, 'rgba(255, 214, 102, 0.42)');
+    drawRadialGlow(ctx, 256, 448, 32, 'rgba(255, 214, 102, 0.44)');
     ctx.fillStyle = '#ffe082';
     ctx.fillRect(230, 440, 52, 5);
     ctx.fillRect(238, 449, 36, 4);
@@ -301,7 +345,6 @@ function drawHarborReflections(ctx, diffs) {
 }
 
 function drawFestivalLanterns(ctx, diffs) {
-  // Draped festoon cable across top
   ctx.strokeStyle = '#1f1928';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -310,18 +353,18 @@ function drawFestivalLanterns(ctx, diffs) {
   ctx.stroke();
 
   const lanterns = [
-    { x: 184, y: 92, color: '#ff8a5b', glow: 'rgba(255, 138, 91, 0.48)' },
+    { x: 184, y: 92, color: '#ff8a5b', glow: 'rgba(255, 138, 91, 0.5)' },
     {
       x: 300,
       y: 108,
       color: hasDiff(diffs, 'lantern_violet') ? '#45f0df' : '#ffba52',
-      glow: hasDiff(diffs, 'lantern_violet') ? 'rgba(69, 240, 223, 0.55)' : 'rgba(255, 186, 82, 0.52)',
+      glow: hasDiff(diffs, 'lantern_violet') ? 'rgba(69, 240, 223, 0.56)' : 'rgba(255, 186, 82, 0.54)',
     },
-    { x: 416, y: 92, color: '#ff707e', glow: 'rgba(255, 112, 126, 0.48)' },
+    { x: 416, y: 92, color: '#ff707e', glow: 'rgba(255, 112, 126, 0.5)' },
   ];
 
   for (const l of lanterns) {
-    drawRadialGlow(ctx, l.x, l.y, 40, l.glow);
+    drawRadialGlow(ctx, l.x, l.y, 42, l.glow);
     ctx.fillStyle = l.color;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
@@ -329,17 +372,32 @@ function drawFestivalLanterns(ctx, diffs) {
     ctx.ellipse(l.x, l.y, 14, 17, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    // Subtle paper ribs
+    ctx.strokeStyle = 'rgba(42, 20, 28, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(l.x, l.y, 6, 16.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
     fillStrokeRoundedRect(ctx, l.x - 6, l.y - 19, 12, 4, 1, '#261d2b', INK, 1.2);
     fillStrokeRoundedRect(ctx, l.x - 6, l.y + 15, 12, 4, 1, '#261d2b', INK, 1.2);
   }
 }
 
 function drawWoodenPierAndGulls(ctx, diffs) {
-  // Left foreground wooden pier deck & heavy pilings
   drawWoodPlanks(ctx, 0, 396, 176, 124, '#6b4531', '#452a1e', 16);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.strokeRect(0, 396, 176, 124);
+
+  // Coiled nautical mooring rope on left pier deck
+  ctx.strokeStyle = '#d4b37a';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(38, 466, 18, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(38, 462, 12, 5.5, 0, 0, Math.PI * 2);
+  ctx.stroke();
 
   // Heavy pier piling post on left
   fillStrokeRoundedRect(ctx, 74, 316, 44, 144, 6, '#573624', INK, 2);
@@ -356,7 +414,6 @@ function drawWoodenPierAndGulls(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Four colored ring bands
   ctx.strokeStyle = stripeColor;
   ctx.lineWidth = 8;
   for (let i = 0; i < 4; i++) {
@@ -381,13 +438,11 @@ function drawWoodenPierAndGulls(ctx, diffs) {
   ctx.lineWidth = 2;
   ctx.strokeRect(366, 384, 234, 136);
 
-  // Wooden harbor railing along right pier
   fillStrokeRoundedRect(ctx, 372, 290, 228, 10, 2, '#7d5036', INK, 1.8);
   for (const px of [386, 446, 512, 574]) {
     fillStrokeRoundedRect(ctx, px, 296, 12, 88, 2, '#5e3b28', INK, 1.8);
   }
 
-  // Perched seagulls along rail (gull_perched at 448, 276 toggles second gull!)
   const drawGull = (gx, gy) => {
     ctx.save();
     ctx.translate(gx, gy);
@@ -425,7 +480,6 @@ function drawWoodenPierAndGulls(ctx, diffs) {
 
 function drawPierCafe(ctx, diffs) {
   const cx = 506;
-  // Cafe umbrella pole
   ctx.strokeStyle = '#3c2b28';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -450,7 +504,6 @@ function drawPierCafe(ctx, diffs) {
   ctx.ellipse(cx - 14, 403, 7, 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Extra golden croissant on saucer!
   if (hasDiff(diffs, 'coffee_cup')) {
     ctx.fillStyle = '#e89d42';
     ctx.strokeStyle = INK;
@@ -473,7 +526,6 @@ function drawPierCafe(ctx, diffs) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Center cream panel
   ctx.fillStyle = '#faf0dc';
   ctx.beginPath();
   ctx.moveTo(cx - 22, 336);
@@ -482,7 +534,6 @@ function drawPierCafe(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Difference: golden scalloped valance trim across umbrella edge
   if (hasDiff(diffs, 'cafe_umbrella')) {
     ctx.fillStyle = '#ffd452';
     for (let sx = cx - 56; sx <= cx + 56; sx += 16) {

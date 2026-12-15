@@ -21,8 +21,20 @@ export function renderBakeryScene(ctx, diffs) {
     [1, '#f4e0c8'],
   ]);
 
-  // Warm cream stucco building facade
+  // Warm cream stucco building facade with stone corner quoins & bakery gold frieze
   fillStrokeRoundedRect(ctx, 44, 24, 512, 376, 4, '#f2dec2', INK, 2);
+  ctx.fillStyle = '#e2caa7';
+  for (let qy = 34; qy < 380; qy += 28) {
+    ctx.fillRect(46, qy, 14, 14);
+    ctx.fillRect(540, qy, 14, 14);
+  }
+  // Subtle shop frieze signboard centered cleanly between upper shutters
+  fillStrokeRoundedRect(ctx, 224, 52, 120, 22, 3, '#3c2b36', '#e6bd64', 1.6);
+  ctx.fillStyle = '#f6dc9c';
+  ctx.font = '700 10px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOULANGERIE', 284, 63.5);
   // Terracotta cornice roof line
   fillStrokeRoundedRect(ctx, 34, 16, 532, 16, 4, '#c76950', INK, 2);
 

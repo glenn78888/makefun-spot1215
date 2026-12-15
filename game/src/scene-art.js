@@ -1,8 +1,8 @@
 // Shared painterly storybook illustration primitives used across all five scenes
-// so both panels and every stage share one cohesive, crafted visual identity.
+// so both panels and every stage share one cohesive, studio-illustrated visual identity.
 
 export const INK = '#211924';
-export const INK_SOFT = 'rgba(33, 25, 36, 0.58)';
+export const INK_SOFT = 'rgba(33, 25, 36, 0.56)';
 
 export function hasDiff(diffSet, id) {
   return Boolean(diffSet && diffSet.has(id));
@@ -55,23 +55,38 @@ export function drawWoodPlanks(ctx, x, y, w, h, baseColor, lineColor, plankHeigh
   ctx.save();
   ctx.fillStyle = baseColor;
   ctx.fillRect(x, y, w, h);
+
+  // Warm plank tonal alternating bands
+  for (let py = y, idx = 0; py < y + h; py += plankHeight, idx++) {
+    ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 232, 198, 0.04)' : 'rgba(18, 9, 6, 0.07)';
+    ctx.fillRect(x, py, w, Math.min(plankHeight, y + h - py));
+  }
+
+  // Plank seams & staggered butt joints
   ctx.strokeStyle = lineColor;
-  ctx.lineWidth = 1.2;
-  for (let py = y + plankHeight; py < y + h; py += plankHeight) {
+  ctx.lineWidth = 1.25;
+  for (let py = y + plankHeight, row = 0; py < y + h; py += plankHeight, row++) {
     ctx.beginPath();
     ctx.moveTo(x, py);
     ctx.lineTo(x + w, py);
     ctx.stroke();
+
+    const jointX = x + ((row * 137 + 82) % Math.max(40, w - 40));
+    ctx.beginPath();
+    ctx.moveTo(jointX, py - plankHeight);
+    ctx.lineTo(jointX, py);
+    ctx.stroke();
   }
-  // Subtle wood grain streaks
-  ctx.strokeStyle = 'rgba(255, 240, 215, 0.06)';
+
+  // Subtle wood grain waves
+  ctx.strokeStyle = 'rgba(255, 238, 210, 0.065)';
   ctx.lineWidth = 1;
-  for (let i = 0; i < 18; i++) {
-    const gy = y + ((i * 37) % Math.max(10, h));
-    const gx = x + ((i * 89) % Math.max(10, w - 60));
+  for (let i = 0; i < 24; i++) {
+    const gy = y + ((i * 29 + 7) % Math.max(10, h));
+    const gx = x + ((i * 83) % Math.max(10, w - 70));
     ctx.beginPath();
     ctx.moveTo(gx, gy);
-    ctx.quadraticCurveTo(gx + 34, gy + (i % 2 === 0 ? 3 : -3), gx + 68, gy);
+    ctx.quadraticCurveTo(gx + 36, gy + (i % 2 === 0 ? 3.5 : -3.5), gx + 72, gy);
     ctx.stroke();
   }
   ctx.restore();
@@ -79,7 +94,7 @@ export function drawWoodPlanks(ctx, x, y, w, h, baseColor, lineColor, plankHeigh
 
 export function drawSoftShadow(ctx, x, y, rx, ry, alpha = 0.28) {
   ctx.save();
-  ctx.fillStyle = `rgba(18, 12, 24, ${alpha})`;
+  ctx.fillStyle = `rgba(16, 10, 22, ${alpha})`;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -152,13 +167,47 @@ export function drawLeafCluster(ctx, cx, cy, count, radius, colors) {
     ctx.translate(lx, ly);
     ctx.rotate(angle);
     ctx.beginPath();
-    ctx.ellipse(0, 0, radius * 0.56, radius * 0.26, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, radius * 0.56, radius * 0.27, 0, 0, Math.PI * 2);
     ctx.fillStyle = colors[i % colors.length];
     ctx.fill();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.4;
     ctx.stroke();
+
+    // Central leaf vein highlight
+    ctx.strokeStyle = 'rgba(215, 255, 215, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-radius * 0.42, 0);
+    ctx.lineTo(radius * 0.42, 0);
+    ctx.stroke();
     ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function drawHangingVine(ctx, x, yStart, length, leafColor = '#286e56') {
+  ctx.save();
+  ctx.strokeStyle = '#1b473a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x, yStart);
+  ctx.quadraticCurveTo(x + 8, yStart + length * 0.5, x - 3, yStart + length);
+  ctx.stroke();
+
+  const steps = Math.max(3, Math.floor(length / 18));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const vx = x + Math.sin(t * Math.PI) * 5 - t * 3;
+    const vy = yStart + t * length;
+    const side = i % 2 === 0 ? 1 : -1;
+    ctx.fillStyle = leafColor;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(vx + side * 6, vy, 6, 3.2, side * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
   ctx.restore();
 }
@@ -166,12 +215,12 @@ export function drawLeafCluster(ctx, cx, cy, count, radius, colors) {
 export function drawPaperGrain(ctx, width, height, alpha = 0.045) {
   ctx.save();
   ctx.fillStyle = `rgba(255, 245, 224, ${alpha})`;
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 180; i++) {
     const px = (i * 73 + 19) % width;
     const py = (i * 137 + 41) % height;
-    ctx.fillRect(px, py, 2, 2);
+    ctx.fillRect(px, py, 1.8, 1.8);
   }
-  // Subtle framing vignette inside each illustration panel
+  // Subtle painterly framing vignette inside each illustration panel
   const grad = ctx.createRadialGradient(
     width * 0.5,
     height * 0.48,
@@ -181,7 +230,7 @@ export function drawPaperGrain(ctx, width, height, alpha = 0.045) {
     width * 0.72,
   );
   grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(1, 'rgba(18, 12, 22, 0.26)');
+  grad.addColorStop(1, 'rgba(16, 11, 22, 0.28)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();

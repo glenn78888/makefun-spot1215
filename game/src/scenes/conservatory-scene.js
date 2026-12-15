@@ -1,38 +1,43 @@
-// Stage 3: Midnight Glass Conservatory — moonlit Victorian ironwork dome, koi pond,
-// glowing hanging lanterns, stone owl statue, rare orchids, and bell-jar terrariums.
+// Stage 3: Midnight Glass Conservatory — moonlit Victorian ironwork dome, hanging vines,
+// moonlight rays, koi pond, glowing lanterns, stone owl statue, rare orchids, and terrarium.
 
 import {
   INK,
+  drawHangingVine,
   drawLeafCluster,
   drawPaperGrain,
   drawRadialGlow,
   drawSoftShadow,
   drawStar,
   drawVerticalGradient,
+  drawWarmSunbeam,
   fillStrokeRoundedRect,
   hasDiff,
 } from '../scene-art.js';
 import { PANEL_HEIGHT, PANEL_WIDTH } from '../stages.js';
 
 export function renderConservatoryScene(ctx, diffs) {
-  // Deep indigo moonlit night sky seen through domed conservatory glass
-  drawVerticalGradient(ctx, 0, 0, PANEL_WIDTH, 320, [
-    [0, '#0d142c'],
-    [0.45, '#19294c'],
-    [0.85, '#254366'],
-    [1, '#1d364d'],
+  // Deep indigo moonlit night sky seen through domed glass
+  drawVerticalGradient(ctx, 0, 0, PANEL_WIDTH, 325, [
+    [0, '#0b1228'],
+    [0.45, '#17274a'],
+    [0.82, '#223e61'],
+    [1, '#1a334a'],
   ]);
 
   // Starfield & crescent moon (moon_phase at 300, 74; star_constellation at 446, 86)
   drawNightSkyAndMoon(ctx, diffs);
 
+  // Soft silver moonlight slanting down through dome glass
+  drawWarmSunbeam(ctx, 300, 96, 290, 440, 88, 220, 'rgba(176, 224, 255, 0.12)');
+
   // Victorian domed ironwork greenhouse structure (arch_finial at 300, 168)
   drawIronworkDome(ctx, diffs);
 
-  // Distant silhouettes of tropical palms inside conservatory
+  // Layered lush tropical palms & hanging conservatory vines
   drawBackgroundFoliage(ctx);
 
-  // Stone garden floor & central koi pond (koi_orange at 266, 432; lily_blossom at 368, 446)
+  // Stone flagstone floor & central koi pond (koi_orange at 266, 432; lily_blossom at 368, 446)
   drawFloorAndKoiPond(ctx, diffs);
 
   // Stone owl on carved pedestal (owl_eyes at 298, 264)
@@ -55,13 +60,12 @@ export function renderConservatoryScene(ctx, diffs) {
 }
 
 function drawNightSkyAndMoon(ctx, diffs) {
-  // Soft moon halo
-  drawRadialGlow(ctx, 300, 74, 86, 'rgba(182, 224, 255, 0.25)');
+  drawRadialGlow(ctx, 300, 74, 92, 'rgba(182, 224, 255, 0.28)');
 
-  // Twinkling stars
   const stars = [
     [95, 56, 2], [156, 82, 1.8], [214, 48, 2.2], [386, 52, 2],
     [492, 62, 1.8], [528, 108, 2.1], [72, 118, 1.6], [418, 112, 1.6],
+    [186, 126, 1.4], [352, 92, 1.5], [244, 112, 1.4],
   ];
   ctx.fillStyle = '#e8f5ff';
   for (const [sx, sy, sr] of stars) {
@@ -93,7 +97,7 @@ function drawNightSkyAndMoon(ctx, diffs) {
 function drawIronworkDome(ctx, diffs) {
   ctx.save();
   // Glass skylight subtle reflections
-  ctx.strokeStyle = 'rgba(145, 212, 232, 0.16)';
+  ctx.strokeStyle = 'rgba(155, 220, 240, 0.16)';
   ctx.lineWidth = 2;
   for (let i = 1; i <= 5; i++) {
     ctx.beginPath();
@@ -101,14 +105,13 @@ function drawIronworkDome(ctx, diffs) {
     ctx.stroke();
   }
 
-  // Heavy wrought-iron ribs
-  ctx.strokeStyle = '#1d2d3a';
+  // Heavy wrought-iron ribs & arched side windows
+  ctx.strokeStyle = '#1a2a38';
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.arc(300, 270, 265, Math.PI, 0);
   ctx.stroke();
 
-  // Radial arch mullions
   const ribs = [-210, -110, 0, 110, 210];
   for (const rx of ribs) {
     ctx.beginPath();
@@ -117,8 +120,16 @@ function drawIronworkDome(ctx, diffs) {
     ctx.stroke();
   }
 
-  // Horizontal ornamental iron transom beam
+  // Horizontal ornamental iron transom beam with filigree rings
   fillStrokeRoundedRect(ctx, 0, 162, PANEL_WIDTH, 12, 0, '#223645', INK, 1.8);
+  ctx.strokeStyle = 'rgba(130, 184, 204, 0.32)';
+  ctx.lineWidth = 1.4;
+  for (let gx = 40; gx < PANEL_WIDTH; gx += 44) {
+    if (Math.abs(gx - 300) < 26) continue;
+    ctx.beginPath();
+    ctx.arc(gx, 168, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   // Center gothic arch keystone rosette (arch_finial at 300, 168)
   const rosetteColor = hasDiff(diffs, 'arch_finial') ? '#ff5978' : '#58d6c4';
@@ -134,14 +145,20 @@ function drawIronworkDome(ctx, diffs) {
 }
 
 function drawBackgroundFoliage(ctx) {
-  // Layered dark teal-emerald botanical silhouettes along back wall
+  // Trailing conservatory ivy vines hanging from iron transom
+  drawHangingVine(ctx, 56, 174, 82, '#287a5e');
+  drawHangingVine(ctx, 224, 174, 68, '#236953');
+  drawHangingVine(ctx, 376, 174, 72, '#236953');
+  drawHangingVine(ctx, 544, 174, 86, '#287a5e');
+
+  // Layered tropical botanical silhouettes along conservatory wall
   const mounds = [
-    [54, 290, 74, '#1b4744'],
-    [144, 305, 62, '#225951'],
-    [224, 312, 54, '#1b4a46'],
-    [380, 310, 58, '#1e504a'],
-    [468, 302, 68, '#1b4744'],
-    [556, 286, 76, '#173e3c'],
+    [54, 290, 74, '#18403e'],
+    [144, 305, 62, '#1f544c'],
+    [224, 312, 54, '#184441'],
+    [380, 310, 58, '#1b4b45'],
+    [468, 302, 68, '#18403e'],
+    [556, 286, 76, '#143836'],
   ];
   for (const [mx, my, mr, col] of mounds) {
     ctx.fillStyle = col;
@@ -149,17 +166,30 @@ function drawBackgroundFoliage(ctx) {
     ctx.arc(mx, my, mr, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Delicate background palm frond fans
+  for (const [px, py] of [[190, 324], [412, 322]]) {
+    for (let i = -2; i <= 2; i++) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(i * 0.34);
+      ctx.fillStyle = 'rgba(54, 138, 104, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, -34, 8, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 
 function drawFloorAndKoiPond(ctx, diffs) {
-  // Flagstone terrace floor
   drawVerticalGradient(ctx, 0, 330, PANEL_WIDTH, PANEL_HEIGHT - 330, [
-    [0, '#2b3b49'],
-    [1, '#1d2935'],
+    [0, '#2a3a48'],
+    [1, '#1a2531'],
   ]);
 
-  // Flagstone grout lines
-  ctx.strokeStyle = 'rgba(14, 20, 28, 0.55)';
+  // Flagstone joints
+  ctx.strokeStyle = 'rgba(12, 18, 26, 0.55)';
   ctx.lineWidth = 1.6;
   for (const y of [366, 412, 464]) {
     ctx.beginPath();
@@ -167,9 +197,15 @@ function drawFloorAndKoiPond(ctx, diffs) {
     ctx.lineTo(PANEL_WIDTH, y);
     ctx.stroke();
   }
+  for (const [sx, sy] of [[92, 366], [210, 366], [420, 366], [516, 412], [118, 464], [472, 464]]) {
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx - 12, sy + 46);
+    ctx.stroke();
+  }
 
-  // Luminous oval koi pond in center-foreground
-  ctx.fillStyle = '#4c6070';
+  // Luminous oval koi pond with stone rim
+  ctx.fillStyle = '#536878';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -178,19 +214,24 @@ function drawFloorAndKoiPond(ctx, diffs) {
   ctx.stroke();
 
   const pondGrad = ctx.createRadialGradient(300, 424, 18, 300, 434, 144);
-  pondGrad.addColorStop(0, '#23758a');
-  pondGrad.addColorStop(0.65, '#164d63');
-  pondGrad.addColorStop(1, '#0e3447');
+  pondGrad.addColorStop(0, '#278299');
+  pondGrad.addColorStop(0.65, '#164e66');
+  pondGrad.addColorStop(1, '#0d3245');
   ctx.fillStyle = pondGrad;
   ctx.beginPath();
   ctx.ellipse(300, 434, 140, 52, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Moon reflection shimmer in pond
-  ctx.fillStyle = 'rgba(205, 240, 255, 0.2)';
+  // Concentric pond water ripples & moon reflection
+  ctx.strokeStyle = 'rgba(170, 232, 255, 0.22)';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.ellipse(300, 412, 36, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(300, 416, 44, 11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(205, 240, 255, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(300, 412, 32, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Golden Koi fish (koi_orange at 266, 432)
@@ -198,7 +239,6 @@ function drawFloorAndKoiPond(ctx, diffs) {
   ctx.save();
   ctx.translate(266, 432);
   if (flipped) ctx.scale(-1, 1);
-  // Tail fin
   ctx.fillStyle = '#ff9d42';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.4;
@@ -210,13 +250,11 @@ function drawFloorAndKoiPond(ctx, diffs) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Koi body
   ctx.fillStyle = '#ff7b36';
   ctx.beginPath();
   ctx.ellipse(0, 0, 18, 8.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  // Cream dorsal patch
   ctx.fillStyle = '#fff3d4';
   ctx.beginPath();
   ctx.ellipse(2, -1, 7, 4.5, 0, 0, Math.PI * 2);
@@ -262,11 +300,19 @@ function drawFloorAndKoiPond(ctx, diffs) {
 
 function drawStoneOwl(ctx, diffs) {
   const cx = 298;
-  // Carved limestone column pedestal behind pond
+  // Carved fluted limestone pedestal
   fillStrokeRoundedRect(ctx, cx - 26, 294, 52, 68, 4, '#6b7d88', INK, 2);
+  ctx.strokeStyle = 'rgba(32, 42, 50, 0.35)';
+  ctx.lineWidth = 1.4;
+  for (const fx of [-14, 0, 14]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + fx, 302);
+    ctx.lineTo(cx + fx, 354);
+    ctx.stroke();
+  }
   fillStrokeRoundedRect(ctx, cx - 32, 286, 64, 11, 3, '#8396a2', INK, 1.8);
 
-  // Sculpted stone owl body
+  // Sculpted stone owl body with feather chest lines
   ctx.fillStyle = '#9aaeb8';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -275,7 +321,6 @@ function drawStoneOwl(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Ear tufts
   ctx.beginPath();
   ctx.moveTo(cx - 16, 248);
   ctx.lineTo(cx - 20, 234);
@@ -286,7 +331,7 @@ function drawStoneOwl(ctx, diffs) {
   ctx.fill();
   ctx.stroke();
 
-  // Eyes (owl_eyes at 298, 264): carved dark stone vs glowing amber eyes!
+  // Owl eyes (owl_eyes at 298, 264)
   const glowing = hasDiff(diffs, 'owl_eyes');
   if (glowing) {
     drawRadialGlow(ctx, cx, 258, 26, 'rgba(255, 198, 72, 0.45)');
@@ -302,7 +347,6 @@ function drawStoneOwl(ctx, diffs) {
     ctx.arc(ex, 257, 2.2, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Beak
   ctx.fillStyle = '#60707a';
   ctx.beginPath();
   ctx.moveTo(cx - 4, 263);
@@ -322,7 +366,7 @@ function drawHangingLanterns(ctx, diffs) {
     ctx.lineTo(x, y - 18);
     ctx.stroke();
 
-    drawRadialGlow(ctx, x, y, 54, glowColor);
+    drawRadialGlow(ctx, x, y, 56, glowColor);
     fillStrokeRoundedRect(ctx, x - 16, y - 18, 32, 36, 9, glassColor, INK, 2);
     fillStrokeRoundedRect(ctx, x - 19, y - 22, 38, 7, 3, '#233544', INK, 1.5);
     fillStrokeRoundedRect(ctx, x - 15, y + 16, 30, 6, 3, '#233544', INK, 1.5);
@@ -341,21 +385,19 @@ function drawHangingLanterns(ctx, diffs) {
     }
   };
 
-  // Left lantern turns violet (left_lantern at 138, 162)
   const leftViolet = hasDiff(diffs, 'left_lantern');
   drawLantern(
     138,
     162,
-    leftViolet ? 'rgba(182, 118, 255, 0.5)' : 'rgba(255, 206, 102, 0.5)',
+    leftViolet ? 'rgba(182, 118, 255, 0.52)' : 'rgba(255, 206, 102, 0.52)',
     leftViolet ? '#c997ff' : '#ffe28f',
     true,
   );
 
-  // Right lantern tassel toggles (right_lantern at 462, 170)
   drawLantern(
     462,
     162,
-    'rgba(255, 206, 102, 0.5)',
+    'rgba(255, 206, 102, 0.52)',
     '#ffe28f',
     !hasDiff(diffs, 'right_lantern'),
   );
@@ -363,11 +405,15 @@ function drawHangingLanterns(ctx, diffs) {
 
 function drawNightOrchids(ctx, diffs) {
   const cx = 110;
-  // Ceramic urn
   fillStrokeRoundedRect(ctx, cx - 24, 336, 48, 44, 12, '#3d7080', INK, 2);
+  ctx.strokeStyle = 'rgba(210, 245, 255, 0.35)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, 354);
+  ctx.lineTo(cx + 18, 354);
+  ctx.stroke();
   fillStrokeRoundedRect(ctx, cx - 28, 330, 56, 10, 4, '#5693a6', INK, 1.8);
 
-  // Arching orchid stem
   ctx.strokeStyle = '#3b9b6a';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
@@ -397,27 +443,31 @@ function drawNightOrchids(ctx, diffs) {
   drawOrchid(cx - 4, 286);
   drawOrchid(cx + 12, 270);
 
-  // Extra 4th luminous orchid bloom (orchid_bloom at 110, 302)
   if (hasDiff(diffs, 'orchid_bloom')) {
     drawOrchid(118, 306);
   }
 }
 
 function drawPottingBenchAndTerrarium(ctx, diffs) {
-  // Wooden potting bench on right
   fillStrokeRoundedRect(ctx, 434, 344, 146, 16, 3, '#7b4d32', INK, 2);
   fillStrokeRoundedRect(ctx, 448, 360, 14, 72, 2, '#5a3622', INK, 1.8);
   fillStrokeRoundedRect(ctx, 552, 360, 14, 72, 2, '#5a3622', INK, 1.8);
 
+  // Small terracotta seed pot resting beside bell jar
+  fillStrokeRoundedRect(ctx, 540, 324, 24, 20, 3, '#c46846', INK, 1.6);
+  ctx.fillStyle = '#48a86b';
+  ctx.beginPath();
+  ctx.arc(552, 320, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
   // Glass bell-jar terrarium at (498, 310)
   fillStrokeRoundedRect(ctx, 470, 336, 56, 10, 3, '#533528', INK, 1.8);
-  // Moss bed
   ctx.fillStyle = '#3d8f58';
   ctx.beginPath();
   ctx.ellipse(498, 336, 22, 7, 0, Math.PI, 0);
   ctx.fill();
 
-  // Glowing cyan mushroom inside bell jar (terrarium_mushroom at 498, 310)
   if (hasDiff(diffs, 'terrarium_mushroom')) {
     drawRadialGlow(ctx, 498, 314, 24, 'rgba(72, 245, 255, 0.55)');
     ctx.fillStyle = '#d4f7ff';
@@ -431,7 +481,6 @@ function drawPottingBenchAndTerrarium(ctx, diffs) {
     ctx.fill();
     ctx.stroke();
   } else {
-    // Small fern sprout inside bell jar
     ctx.fillStyle = '#52b874';
     ctx.beginPath();
     ctx.ellipse(494, 322, 5, 11, -0.3, 0, Math.PI * 2);
@@ -439,7 +488,6 @@ function drawPottingBenchAndTerrarium(ctx, diffs) {
     ctx.fill();
   }
 
-  // Bell jar dome glass outline
   ctx.fillStyle = 'rgba(182, 232, 255, 0.16)';
   ctx.strokeStyle = 'rgba(210, 242, 255, 0.72)';
   ctx.lineWidth = 2;
@@ -456,7 +504,6 @@ function drawPottingBenchAndTerrarium(ctx, diffs) {
   const cy = 414;
   drawSoftShadow(ctx, cx, cy + 20, 24, 6, 0.3);
   const spoutUp = hasDiff(diffs, 'watering_can');
-  // Spout
   ctx.strokeStyle = '#d9814c';
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
@@ -468,7 +515,6 @@ function drawPottingBenchAndTerrarium(ctx, diffs) {
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  // Can body & handle
   fillStrokeRoundedRect(ctx, cx - 16, cy - 12, 30, 30, 5, '#cc7341', INK, 1.8);
   ctx.strokeStyle = '#e08d58';
   ctx.lineWidth = 3.5;
@@ -481,7 +527,6 @@ function drawForegroundBotanicals(ctx, diffs) {
   drawLeafCluster(ctx, 52, 464, 6, 42, ['#236e55', '#2d8a69', '#1b5644']);
   drawLeafCluster(ctx, 558, 474, 5, 36, ['#236e55', '#2d8a69']);
 
-  // Perched bright firefly on foreground fern frond (monstera_leaf at 74, 430)
   if (hasDiff(diffs, 'monstera_leaf')) {
     drawRadialGlow(ctx, 74, 430, 20, 'rgba(218, 255, 112, 0.65)');
     ctx.fillStyle = '#e8ff85';

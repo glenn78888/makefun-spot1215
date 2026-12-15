@@ -32,12 +32,14 @@ export function renderSceneThumbnail(canvas, stageId) {
   ctx.restore();
 }
 
+const BUFFER_SCALE = 2;
+
 export class DualPanelRenderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.leftBuffer = createOffscreenCanvas(PANEL_WIDTH, PANEL_HEIGHT);
-    this.rightBuffer = createOffscreenCanvas(PANEL_WIDTH, PANEL_HEIGHT);
+    this.leftBuffer = createOffscreenCanvas(PANEL_WIDTH * BUFFER_SCALE, PANEL_HEIGHT * BUFFER_SCALE);
+    this.rightBuffer = createOffscreenCanvas(PANEL_WIDTH * BUFFER_SCALE, PANEL_HEIGHT * BUFFER_SCALE);
     this.cachedKey = '';
   }
 
@@ -51,11 +53,17 @@ export class DualPanelRenderer {
     const leftCtx = this.leftBuffer.getContext('2d');
     const rightCtx = this.rightBuffer.getContext('2d');
 
+    leftCtx.save();
+    leftCtx.setTransform(BUFFER_SCALE, 0, 0, BUFFER_SCALE, 0, 0);
     leftCtx.clearRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-    rightCtx.clearRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-
     renderer(leftCtx, new Set());
+    leftCtx.restore();
+
+    rightCtx.save();
+    rightCtx.setTransform(BUFFER_SCALE, 0, 0, BUFFER_SCALE, 0, 0);
+    rightCtx.clearRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
     renderer(rightCtx, new Set(state.differences.map((d) => d.id)));
+    rightCtx.restore();
   }
 
   render(state, nowSec) {
@@ -63,9 +71,9 @@ export class DualPanelRenderer {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // Draw Left (Original) and Right (Twin) illustrated panels.
-    ctx.drawImage(this.leftBuffer, 0, 0);
-    ctx.drawImage(this.rightBuffer, PANEL_WIDTH + PANEL_GAP, 0);
+    // Draw Left (Original) and Right (Twin) 2x supersampled illustrated panels.
+    ctx.drawImage(this.leftBuffer, 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
+    ctx.drawImage(this.rightBuffer, PANEL_WIDTH + PANEL_GAP, 0, PANEL_WIDTH, PANEL_HEIGHT);
 
     // Draw center brass divider bar.
     drawCenterDivider(ctx, nowSec);
@@ -404,13 +412,13 @@ export class DualPanelRenderer {
       ctx.arc(cx, cy, lensRadius, 0, Math.PI * 2);
       ctx.clip();
 
-      const srcSize = (lensRadius * 2) / zoom;
+      const srcSize = ((lensRadius * 2) / zoom) * BUFFER_SCALE;
       ctx.fillStyle = '#18131d';
       ctx.fillRect(cx - lensRadius, cy - lensRadius, lensRadius * 2, lensRadius * 2);
       ctx.drawImage(
         p.buffer,
-        x - srcSize / 2,
-        y - srcSize / 2,
+        x * BUFFER_SCALE - srcSize / 2,
+        y * BUFFER_SCALE - srcSize / 2,
         srcSize,
         srcSize,
         cx - lensRadius,
